@@ -6,7 +6,7 @@ Live: **https://mirage.alibi-line.workers.dev**
 
 CoinGecko's pool data puts a dollar figure on every Solana pool: `reserve_in_usd`. Pool lists, rankings and "liquidity" filters in apps are built on it. Mirage takes Solana's ~200 busiest pools paired with SOL, USDC or USDT and splits that figure into its two sides, using CoinGecko's own composition data. It then asks one question: how much of it is SOL or dollars?
 
-At the first census (7 Dec 2026):
+At the first census (6 Dec 2026, UTC):
 
 - **$126B** of liquidity reported across 206 pools. **$91M** of it is SOL or dollars.
 - **77 pools** keep less than 1% of their reported value in SOL or dollars. Together they report $126B and hold $1.3M.
@@ -51,7 +51,7 @@ One thing the token check makes visible: for hollow tokens, CoinGecko's token-le
 ## How Solana is used
 
 - **Reading the vaults.** For any pool, Mirage takes a few recent transactions that touched the pool account (`getSignaturesForAddress`, `getTransaction`). It keeps the SOL/USDC/USDT token accounts in them whose 32-byte address is written inside the pool account's own data (`getAccountInfo`). Those are the pool's vaults. It doesn't depend on any DEX's layout and works for Raydium AMM, Raydium CLMM, Orca Whirlpools, Meteora DLMM, PumpSwap and ZeroFi. Vault addresses are cached.
-- **Checking CoinGecko against the chain.** `getMultipleAccounts` (jsonParsed) reads the vault balances. Mirage shows them next to CoinGecko's balance for that side, with a Solscan link. In a check of 19 pools on 7 Dec (Raydium AMM and CLMM, Orca, Meteora, PumpSwap), the vault was found for all 19. Every hollow pool matched CoinGecko to within a cent. The real pools were within 1.5%, the drift you'd expect between a CoinGecko snapshot and a live read of a busy pool. (Two hollow PumpSwap pools hold about 0.00002 SOL against CoinGecko's 0.000000001. Both are effectively zero, so Mirage compares dollars when balances are that small, not percentages.)
+- **Checking CoinGecko against the chain.** `getMultipleAccounts` (jsonParsed) reads the vault balances. Mirage shows them next to CoinGecko's balance for that side, with a Solscan link. In a check of 19 pools on 6 Dec (Raydium AMM and CLMM, Orca, Meteora, PumpSwap), the vault was found for all 19. Every hollow pool matched CoinGecko to within a cent. The real pools were within 1.5%, the drift you'd expect between a CoinGecko snapshot and a live read of a busy pool. (Two hollow PumpSwap pools hold about 0.00002 SOL against CoinGecko's 0.000000001. Both are effectively zero, so Mirage compares dollars when balances are that small, not percentages.)
 - **Solana's assets as the yardstick.** SOL, USDC and USDT are priced by the whole market, so they are the part of a pool that can't be inflated by the pool's own price.
 
 ## Method and limits
