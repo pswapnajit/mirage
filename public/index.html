@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mirage: how much of Solana's DEX liquidity is real?</title>
+  <meta name="description" content="CoinGecko reports billions of dollars of liquidity in Solana's busiest pools. Mirage shows how much of it is actually SOL or dollars, pool by pool, checked onchain.">
+  <meta property="og:title" content="Mirage: how much of Solana's DEX liquidity is real?">
+  <meta property="og:description" content="Billions reported. A sliver of it is SOL or dollars. A live census of Solana pools, from CoinGecko data, checked onchain.">
+  <meta property="og:image" content="/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <a href="/" class="brand"><img src="/favicon.png" alt="" width="24" height="24"> Mirage</a>
+    <nav><a href="#census">Census</a><a href="#pools">Pools</a><a href="#check">Check a token</a><a href="#method">Method</a></nav>
+  </header>
+
+  <main>
+    <section class="hero" id="census">
+      <p class="kicker">Solana DEX liquidity, live from CoinGecko</p>
+      <h1 id="headline">How much of Solana's reported liquidity is real?</h1>
+      <div class="figures">
+        <div><span class="big" id="reported">–</span><span class="label">liquidity reported in <b id="poolCount">–</b> of Solana's busiest pools paired with SOL, USDC or USDT</span></div>
+        <div><span class="big real" id="hard">–</span><span class="label">of it is actually SOL or dollars</span></div>
+      </div>
+      <div class="story" id="story"><p class="muted">Counting…</p></div>
+      <p class="meta"><span id="updated"></span> · Pool data from <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Vaults read on Solana · <button class="link" id="shareCensus">Share</button></p>
+    </section>
+
+    <section class="panel">
+      <h2>If the reported liquidity were this square</h2>
+      <p class="sub">…the SOL and dollars inside these pools would be the blue square. Areas are to scale.</p>
+      <div class="area" id="area"></div>
+    </section>
+
+    <section class="panel">
+      <h2>How much of each pool's value is SOL or dollars</h2>
+      <p class="sub">Each bar counts pools by the share of their reported value held in SOL, USDC or USDT. A real two-sided pool holds both sides at equal value, so it sits near 50%. Pools reporting under $10K are left out.</p>
+      <div class="legend"><span><i class="sw hollow"></i>Hollow: under 1% SOL or dollars</span><span><i class="sw real"></i>Real</span></div>
+      <div class="chart" id="hist"></div>
+      <details class="tableview"><summary>Show as a table</summary><table id="histTable"></table></details>
+    </section>
+
+    <section class="panel">
+      <h2>Where the hollow pools are</h2>
+      <p class="sub">Pools reporting $10K or more with SOL or a dollar on one side, by exchange.</p>
+      <div class="legend"><span><i class="sw hollow"></i>Hollow</span><span><i class="sw real"></i>Real</span></div>
+      <div class="chart" id="dex"></div>
+    </section>
+
+    <section class="panel" id="pools">
+      <h2>The hollowest pools right now</h2>
+      <p class="sub">Largest reported liquidity first. "Read the vault" finds the pool's SOL or dollar account on Solana and reads its balance directly.</p>
+      <div class="tablewrap"><table class="pools" id="poolTable"></table></div>
+    </section>
+
+    <section class="panel" id="check">
+      <h2>Check a token</h2>
+      <p class="sub">Paste a Solana token address. Mirage looks at its top pools on CoinGecko and shows how much SOL or dollars you could actually sell it into.</p>
+      <form id="tokenForm" class="row">
+        <input id="mint" placeholder="Token address, e.g. DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" autocomplete="off" spellcheck="false">
+        <button type="submit">Check</button>
+      </form>
+      <p class="examples">Try: <button class="chip" data-mint="DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263">BONK</button><button class="chip" data-mint="JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN">JUP</button><button class="chip" data-mint="So11111111111111111111111111111111111111112">SOL</button><span id="exampleHollow"></span></p>
+      <div id="tokenOut"></div>
+    </section>
+
+    <section class="panel" id="trend" hidden>
+      <h2>Hollow share over time</h2>
+      <p class="sub">Share of the reported liquidity in these pools that sits in hollow pools, at each census. A census runs every two hours.</p>
+      <div class="chart" id="trendChart"></div>
+    </section>
+
+    <section class="panel method" id="method">
+      <h2>How it's measured</h2>
+      <ol>
+        <li><b>Which pools.</b> Every two hours Mirage takes CoinGecko's top 100 Solana pools by 24-hour volume, the top 60 pools for SOL, the top 40 for USDC and the top 20 for USDT, about 200 pools after duplicates.</li>
+        <li><b>What's inside.</b> For each pool, CoinGecko's <code>/onchain/networks/solana/pools/multi</code> endpoint with <code>include_composition=true</code> gives the reported liquidity (<code>reserve_in_usd</code>) and how it splits between the two tokens: balances and dollar values for each side.</li>
+        <li><b>SOL or dollars.</b> SOL, USDC and USDT have prices set by the whole market, not by the pool they sit in. A token on the other side is valued at its own price, and when the only market for that token is the pool itself, that price can be anything. So Mirage counts the SOL, USDC and USDT inside each pool as the part that's real.</li>
+        <li><b>Hollow.</b> A pool is hollow when less than 1% of its reported value is SOL or dollars. The line is easy to draw: real pools cluster around 50%, hollow pools sit at almost 0%, and almost nothing falls in between. Pools with two SOL or dollar sides (like SOL/USDC) and pools with neither are not judged.</li>
+        <li><b>Checked onchain.</b> "Read the vault" finds the pool's own SOL or dollar token account on Solana. It reads a recent transaction that touched the pool and keeps the token accounts whose address is written inside the pool account. Then it reads the balance directly and compares it with CoinGecko's figure.</li>
+        <li><b>Named like a top coin.</b> A token is flagged when its name or symbol matches one of CoinGecko's top 250 coins (after mapping lookalike letters such as Cyrillic "Ѕ" to "S") and its address isn't the Solana address CoinGecko lists for that coin. Some flagged tokens may be honest bridged versions; the flag only says it isn't the address CoinGecko lists.</li>
+      </ol>
+      <p class="fine">Mirage reports what CoinGecko and Solana show; it doesn't accuse any team. Concentrated-liquidity pools hold some tokens outside the current price range, so "inside" is what the vault holds, not what one trade could take. Source and API: <a href="https://github.com/pswapnajit/mirage" target="_blank" rel="noopener">github.com/pswapnajit/mirage</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Data from <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a> · Vaults read on Solana via Helius</span>
+    <a href="https://github.com/pswapnajit/mirage" target="_blank" rel="noopener">Source</a>
+  </footer>
+  <div class="tip" id="tip" hidden></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
