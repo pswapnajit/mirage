@@ -2,7 +2,7 @@
 
 **How much of Solana's reported DEX liquidity is real?**
 
-Live: **https://mirage.alibi-line.workers.dev** · Demo video (2:20): https://youtu.be/Asfk1GfHbEo
+Live: **https://mirage.alibi-line.workers.dev** · Demo video (2:32): https://youtu.be/-LbRc-bdsWk
 
 CoinGecko's pool data puts a dollar figure on every Solana pool: `reserve_in_usd`. Pool lists, rankings and "liquidity" filters in apps are built on it. Mirage takes Solana's ~200 busiest pools paired with SOL, USDC or USDT and splits that figure into its two sides, using CoinGecko's own composition data. It then asks one question: how much of it is SOL or dollars?
 
